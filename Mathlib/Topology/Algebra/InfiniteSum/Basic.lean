@@ -390,6 +390,16 @@ theorem Multipliable.compl_add {s : Set β} (hs : Multipliable (f ∘ (↑) : (s
     (hsc : Multipliable (f ∘ (↑) : s → α)) : Multipliable f :=
   (hs.hasProd.compl_mul hsc.hasProd).multipliable
 
+/-- If `g` is injective, misses `b` and reaches every other point where `f` is not `1`, then the
+product of `f` is `f b` times the product of `f ∘ g`. -/
+@[to_additive /-- If `g` is injective, misses `b` and reaches every other point where `f` is not
+`0`, then the sum of `f` is `f b` plus the sum of `f ∘ g`. -/]
+theorem HasProd.apply_mul_comp {g : γ → β} {b : β} (h : HasProd (f ∘ g) a) (hg : Injective g)
+    (hb : b ∉ Set.range g) (hf : ∀ x ∉ Set.range g, x ≠ b → f x = 1) : HasProd f (f b * a) :=
+  (hasProd_singleton b f).mul_compl <|
+    ((hg.codRestrict (s := {b}ᶜ) fun c hc ↦ hb ⟨c, hc⟩).hasProd_iff fun x hx ↦
+      hf x (fun ⟨c, hc⟩ ↦ hx ⟨c, Subtype.ext hc⟩) x.property).1 h
+
 /-- Version of `HasProd.update` for `CommMonoid` rather than `CommGroup`.
 Rather than showing that `f.update` has a specific product in terms of `HasProd`,
 it gives a relationship between the products of `f` and `f.update` given that both exist. -/
@@ -760,6 +770,15 @@ protected theorem Multipliable.tprod_eq_mul_tprod_ite' [DecidableEq β] [L.LeAtT
       exact tprod_eq_mulSingle b fun b' hb' ↦ ite_eq_right hb'
     _ = f b * ∏'[L] x, ite (x = b) 1 (f x) := by
       simp only [update, ite_true, eq_rec_constant, dite_eq_ite]
+
+/-- If `g` is injective, misses `b` and reaches every other point where `f` is not `1`, then the
+product of `f` is `f b` times the product of `f ∘ g`. -/
+@[to_additive /-- If `g` is injective, misses `b` and reaches every other point where `f` is not
+`0`, then the sum of `f` is `f b` plus the sum of `f ∘ g`. -/]
+protected theorem Multipliable.tprod_eq_mul_tprod_comp {g : γ → β} {b : β}
+    (h : Multipliable (f ∘ g)) (hg : Injective g) (hb : b ∉ Set.range g)
+    (hf : ∀ x ∉ Set.range g, x ≠ b → f x = 1) : ∏' x, f x = f b * ∏' c, f (g c) :=
+  (h.hasProd.apply_mul_comp hg hb hf).tprod_eq
 
 @[to_additive]
 protected theorem Multipliable.tprod_mul_tprod_compl {s : Set β}
