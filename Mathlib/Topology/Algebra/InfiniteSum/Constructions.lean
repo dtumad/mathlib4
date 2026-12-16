@@ -107,6 +107,25 @@ lemma Multipliable.sum {α β M : Type*} [CommMonoid M] [TopologicalSpace M] [Co
 
 end Sum
 
+section Option
+
+@[to_additive]
+lemma HasProd.option {f : Option β → α} {a : α} (h : HasProd (f ∘ some) a) :
+    HasProd f (f none * a) :=
+  h.apply_mul_comp (Option.some_injective β) (by simp) (by simp [Option.forall])
+
+@[to_additive]
+lemma Multipliable.option {f : Option β → α} (h : Multipliable (f ∘ some)) : Multipliable f :=
+  h.hasProd.option.multipliable
+
+/-- The product over `Option β` is the factor at `none` times the product over `some`. -/
+@[to_additive /-- The sum over `Option β` is the term at `none` plus the sum over `some`. -/]
+protected lemma Multipliable.tprod_option [T2Space α] {f : Option β → α}
+    (h : Multipliable (f ∘ some)) : ∏' x, f x = f none * ∏' x, f (some x) :=
+  h.hasProd.option.tprod_eq
+
+end Option
+
 section RegularSpace
 
 variable [RegularSpace α]
